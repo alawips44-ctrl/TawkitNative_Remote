@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151d"><title>ريموت TVBOX</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#1b2430;--key:#2d3948;--accent:#14b8c9;--muted:#9aa8b8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(160deg,#111923,#090d13);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
+main{width:min(100%,430px);background:var(--panel);border:1px solid #334155;border-radius:28px;padding:22px;box-shadow:0 18px 50px #0008}
+h1{text-align:center;font-size:25px;margin:2px 0 5px}.sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px}
+.status{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px;color:#ffd166;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:#e0a52b}.status.connected{color:#71e0a1}.status.connected .dot{background:#36cf7a}
+.actions{display:flex;gap:10px;margin-bottom:22px}
+button{border:0;color:#fff;font:600 17px inherit;cursor:pointer;touch-action:manipulation}
+.connect{flex:1;background:var(--accent);border-radius:14px;padding:14px}.disconnect{background:#3b4655;border-radius:14px;padding:14px 16px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:300px;margin:0 auto 22px}
+.key{height:76px;border-radius:19px;background:var(--key);font-size:30px;box-shadow:inset 0 1px #ffffff16,0 5px 0 #111923;user-select:none}
+.key:active,.small:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff16,0 2px 0 #111923;background:#43546a}
+.empty{visibility:hidden}.ok{background:#087f91;font-size:22px}
+.bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.small{height:58px;border-radius:15px;background:#354252;font-size:16px;box-shadow:0 4px 0 #111923}.power{background:#713b45}
+.note{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin-top:18px}
+#log{font-size:12px;color:#aab7c7;text-align:center;min-height:18px;margin-top:10px;overflow-wrap:anywhere}
+</style></head>
+<body><main>
+<h1>ريموت TVBOX</h1><div class="sub">تحكم Bluetooth مباشر</div>
+<div id="status" class="status"><span class="dot"></span><span id="statusText">غير متصل</span></div>
+<div class="actions"><button id="connect" class="connect">اتصال بالبوكس</button><button id="disconnect" class="disconnect">فصل</button></div>
+<section class="pad" aria-label="أزرار الاتجاهات">
+<button class="key empty" tabindex="-1"></button><button class="key" data-cmd="UP">▲</button><button class="key empty" tabindex="-1"></button>
+<button class="key" data-cmd="LEFT">◀</button><button class="key ok" data-cmd="OK">OK</button><button class="key" data-cmd="RIGHT">▶</button>
+<button class="key empty" tabindex="-1"></button><button class="key" data-cmd="DOWN">▼</button><button class="key empty" tabindex="-1"></button>
+</section>
+<section class="bottom"><button class="small" data-cmd="BACK">رجوع</button><button class="small" data-cmd="HOME">الرئيسية</button><button class="small power" data-cmd="POWER">طاقة</button></section>
+<div class="note">اضغط اتصال واختر TVBOX من القائمة.<br>يجب إبقاء الصفحة مفتوحة أثناء التحكم.</div><div id="log"></div>
+</main>
+<script>
+const SERVICE_UUID='f33b2a10-98b5-4bc1-9f4d-7461776b6974';
+const CHARACTERISTIC_UUID='f33b2a11-98b5-4bc1-9f4d-7461776b6974';
+let device=null,characteristic=null;
+const statusBox=document.getElementById('status'),statusText=document.getElementById('statusText'),logBox=document.getElementById('log');
+function setStatus(ok,msg){statusBox.classList.toggle('connected',ok);statusText.textContent=msg}
+function log(msg){logBox.textContent=msg}
+async function connect(){
+ try{
+  if(!navigator.bluetooth)throw new Error('Web Bluetooth غير متاح. افتح الصفحة في Bluefy.');
+  log('جارٍ البحث عن TVBOX…');
+  device=await navigator.bluetooth.requestDevice({filters:[{services:[SERVICE_UUID]}],optionalServices:[SERVICE_UUID]});
+  device.addEventListener('gattserverdisconnected',()=>{characteristic=null;setStatus(false,'انقطع الاتصال');log('انقطع الاتصال. اضغط اتصال للمحاولة مجدداً.')});
+  const server=await device.gatt.connect(),service=await server.getPrimaryService(SERVICE_UUID);
+  characteristic=await service.getCharacteristic(CHARACTERISTIC_UUID);
+  setStatus(true,'متصل بالبوكس');log('تم الاتصال بنجاح.');
+ }catch(e){setStatus(false,'غير متصل');log('تعذر الاتصال: '+(e.message||e))}
+}
+async function disconnect(){try{if(device&&device.gatt.connected)device.gatt.disconnect()}catch(e){}characteristic=null;setStatus(false,'غير متصل');log('تم فصل الاتصال.')}
+async function sendCommand(cmd){
+ if(!characteristic){log('اتصل بالبوكس أولاً.');return}
+ try{const data=new TextEncoder().encode(cmd);if(characteristic.writeValueWithResponse)await characteristic.writeValueWithResponse(data);else await characteristic.writeValue(data);log('أُرسل الأمر: '+cmd)}
+ catch(e){log('فشل إرسال '+cmd+': '+(e.message||e))}
+}
+document.getElementById('connect').addEventListener('click',connect);
+document.getElementById('disconnect').addEventListener('click',disconnect);
+document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>sendCommand(b.dataset.cmd)));
+</script></body></html>
