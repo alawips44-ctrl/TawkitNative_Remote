@@ -78,13 +78,19 @@ async function connect(){
  }catch(e){setStatus(false,'غير متصل');log('تعذر الاتصال: '+(e.message||e))}
 }
 async function disconnect(){try{if(device&&device.gatt.connected)device.gatt.disconnect()}catch(e){}characteristic=null;setStatus(false,'غير متصل');log('تم فصل الاتصال.')}
+let writeQueue=Promise.resolve();
 async function sendPayload(payload,successMessage){
  if(!characteristic){log('اتصل بالبوكس أولاً.');return false}
- try{
+ const task=async()=>{
   const data=new TextEncoder().encode(payload);
   if(characteristic.writeValueWithResponse)await characteristic.writeValueWithResponse(data);
   else await characteristic.writeValue(data);
-  log(successMessage);return true;
+ };
+ try{
+  writeQueue=writeQueue.then(task,task);
+  await writeQueue;
+  if(successMessage)log(successMessage);
+  return true;
  }catch(e){log('فشل الإرسال: '+(e.message||e));return false}
 }
 async function sendCommand(cmd){await sendPayload(cmd,'أُرسل الأمر: '+cmd)}
@@ -93,6 +99,8 @@ async function sendText(){
  const value=field.value;
  if(!value){log('اكتب النص أولاً.');return}
  if(value.length>500){log('النص أطول من الحد المسموح (500 حرف).');return}
+ // If this exact text has already been delivered live, do not append it a second time.
+ if(lastLiveSentValue===value){await sendPayload('ENDLIVE',null);field.value='';lastLiveSentValue=null;liveStarted=false;lastLiveValue=null;log('النص مكتوب بالفعل.');return}
  const ok=await sendPayload('TEXT:'+value,'تم إرسال النص إلى البوكس.');
  if(ok)field.value='';
 }
@@ -101,6 +109,35 @@ document.getElementById('disconnect').addEventListener('click',disconnect);
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>sendCommand(b.dataset.cmd)));
 document.getElementById('sendText').addEventListener('click',sendText);
 document.getElementById('textInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendText()}});
+
+// Live mode: send the current field value as a composing region after each edit.
+// The Android IME replaces the composing region instead of appending duplicate text.
+let liveTimer=null;
+let liveStarted=false;
+let lastLiveValue=null;
+let lastLiveSentValue=null;
+const liveField=document.getElementById('textInput');
+liveField.addEventListener('input',()=>{
+ if(!characteristic){log('اتصل بالبوكس أولاً.');return}
+ clearTimeout(liveTimer);
+ const value=liveField.value;
+ liveTimer=setTimeout(async()=>{
+  if(!liveStarted){liveStarted=true;lastLiveValue=''}
+  if(value===lastLiveValue)return;
+  const ok=await sendPayload('LIVE:'+value,null);
+  if(ok){lastLiveValue=value;lastLiveSentValue=value;log('كتابة مباشرة…')}
+ },90);
+});
+liveField.addEventListener('blur',async()=>{
+ clearTimeout(liveTimer);
+ if(liveStarted && characteristic){
+  await sendPayload('ENDLIVE',null);
+  liveStarted=false;
+  lastLiveValue=null;
+  log('انتهت الكتابة المباشرة.');
+ }
+});
+
 </script>
 </body>
 </html>
