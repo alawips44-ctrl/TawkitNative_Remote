@@ -43,17 +43,17 @@ button{border:0;color:var(--text);cursor:pointer;touch-action:manipulation;user-
 .remote-panel{width:100%;flex:1;min-height:0;background:linear-gradient(160deg,#18263a,#111c2c);border:1px solid #2a3d55;border-radius:25px;padding:clamp(13px,2.3vh,20px);box-shadow:0 15px 38px #0004;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(10px,1.6vh,15px)}
 .panel-caption{width:100%;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;padding:0 3px;flex:0 0 auto}
 .panel-caption strong{color:#e4edf6;font-size:14px}
-.dpad{direction:ltr;display:grid;width:min(100%,460px);grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,clamp(60px,10.2vh,86px));gap:10px;justify-content:center;align-content:center;flex:0 1 auto}
-.dkey{min-width:0;border-radius:19px;background:linear-gradient(145deg,#30435b,#203047);box-shadow:inset 0 1px #ffffff14,0 4px 0 #0a1320;color:#eaf4ff;font-size:clamp(30px,8vw,38px);display:grid;place-items:center;transition:transform .08s,background .08s}
+.dpad{direction:ltr;display:grid;width:min(100%,460px);grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,clamp(64px,10.8vh,90px));gap:10px;justify-content:center;align-content:center;flex:0 1 auto}
+.dkey{min-width:0;border-radius:20px;background:linear-gradient(145deg,#30435b,#203047);box-shadow:inset 0 1px #ffffff14,0 4px 0 #0a1320;color:#eaf4ff;font-size:clamp(34px,9vw,42px);display:grid;place-items:center;transition:transform .08s,background .08s}
 .dkey:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff14,0 1px 0 #0a1320;background:#3a526d}
 .dpad .blank{visibility:hidden;pointer-events:none}
 .dpad .ok{background:linear-gradient(145deg,#17b9c4,#087e91);font-size:17px;font-weight:900;box-shadow:inset 0 1px #ffffff35,0 4px 0 #07515e}
 .dpad .ok:active{background:#0a7180}
-.system-keys{width:min(100%,460px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;direction:ltr;flex:0 0 auto}
-.system-key{height:clamp(57px,8.5vh,70px);border-radius:16px;background:#26374d;box-shadow:inset 0 1px #ffffff12,0 3px 0 #0a1320;font-size:clamp(15px,4vw,17px);font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px;direction:rtl}
+.system-keys{width:min(100%,460px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;direction:ltr;flex:0 0 auto;margin-top:7px}
+.system-key{height:clamp(54px,7.5vh,64px);border-radius:999px;background:linear-gradient(145deg,#30445c,#1e3046);border:1px solid #405873;box-shadow:inset 0 1px #ffffff18,0 3px 0 #0a1320;font-size:clamp(13px,3.5vw,15px);font-weight:750;display:flex;align-items:center;justify-content:center;gap:7px;direction:rtl}
 .system-key:active{transform:translateY(2px);box-shadow:inset 0 1px #ffffff12,0 1px 0 #0a1320}
 .system-key .glyph{font-size:16px;color:#b8d3e6}
-.system-key.power{background:#482c3b;color:#ffdce2}
+.system-key.power{background:linear-gradient(145deg,#704052,#482c3b);border-color:#8b5062;color:#ffdce2}
 .system-key.power .glyph{color:#ff9baa}
 .type-panel{background:#121e2e;border:1px solid #2a3d55;border-radius:19px;padding:11px 12px;flex:0 0 auto;box-shadow:0 8px 24px #0003}
 .type-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -73,9 +73,10 @@ button:focus-visible{outline:2px solid #67e9ee;outline-offset:2px}
  .logo{width:33px;height:33px;border-radius:11px}
  .brand h1{font-size:15px}
  .remote-panel{padding:10px;gap:8px;border-radius:20px}
- .dpad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,clamp(52px,9vh,70px));gap:7px}
- .dkey{border-radius:14px;font-size:29px}
- .system-key{height:49px;font-size:13px}
+ .dpad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,clamp(50px,8.5vh,66px));gap:7px}
+ .dkey{border-radius:14px;font-size:32px}
+ .system-keys{margin-top:6px;gap:8px}
+ .system-key{height:46px;font-size:12px}
  .type-panel{padding:8px 10px}
  .input-wrap{min-height:39px}
  .input-wrap input{padding:7px 0}
@@ -96,9 +97,9 @@ button:focus-visible{outline:2px solid #67e9ee;outline-offset:2px}
  .action{padding:0 10px;font-size:12px}
  .action-icon{width:16px;height:16px}
  .remote-panel{padding:11px}
- .dpad{grid-template-rows:repeat(3,clamp(58px,9.5vh,76px));gap:8px}
- .system-keys{gap:8px}
- .system-key{height:52px;font-size:13px}
+ .dpad{grid-template-rows:repeat(3,clamp(56px,9vh,72px));gap:8px}
+ .system-keys{margin-top:6px;gap:8px}
+ .system-key{height:48px;font-size:12px}
 }
 
 </style>
@@ -113,7 +114,15 @@ button:focus-visible{outline:2px solid #67e9ee;outline-offset:2px}
  </header>
 
  <main class="main">
-<section class="remote-panel">
+<div class="connection-controls">
+   <div class="connection" id="status"><i class="dot"></i><span id="statusText">غير متصل</span></div>
+   <div class="control-actions">
+    <button id="connect" class="action connect"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 21M12 3l7 18M8 13h8M6.5 17h11M10 8h4M12 3v18"/><path d="M7.5 5.5a6.5 6.5 0 0 1 9 0M4.5 2.5a10.5 10.5 0 0 1 15 0"/></svg><span>اتصال</span></button>
+    <button id="disconnect" class="action disconnect"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>قطع الاتصال</span></button>
+   </div>
+  </div>
+
+  <section class="remote-panel">
    <div class="panel-caption"><strong>لوحة التحكم</strong><span>اتجاهات · اختيار</span></div>
    <div class="dpad" aria-label="أزرار الاتجاهات">
     <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
@@ -138,15 +147,7 @@ button:focus-visible{outline:2px solid #67e9ee;outline-offset:2px}
    <div class="input-wrap"><span class="input-icon">⌨</span><input id="textInput" type="text" placeholder="اكتب هنا بالعربية أو الإنجليزية…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
    <div class="hint"><span>افتح خانة كتابة على التلفاز ثم اكتب من الهاتف</span><span id="log">جاهز</span></div>
   </section>
-
-  <div class="connection-controls">
-   <div class="connection" id="status"><i class="dot"></i><span id="statusText">غير متصل</span></div>
-   <div class="control-actions">
-    <button id="connect" class="action connect"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 21M12 3l7 18M8 13h8M6.5 17h11M10 8h4M12 3v18"/><path d="M7.5 5.5a6.5 6.5 0 0 1 9 0M4.5 2.5a10.5 10.5 0 0 1 15 0"/></svg><span>اتصال</span></button>
-    <button id="disconnect" class="action disconnect"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>قطع الاتصال</span></button>
-   </div>
-  </div>
- </main>
+</main>
  <footer class="footer">اتصل بالبوكس أولًا · أبقِ الصفحة مفتوحة أثناء الاستخدام</footer>
 </div>
 <script>
