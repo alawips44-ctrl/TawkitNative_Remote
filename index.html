@@ -2,64 +2,132 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#10151d">
-<title>ريموت TVBOX</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>TawkitNative Remote</title>
 <style>
-:root{color-scheme:dark;--bg:#10151d;--panel:#1b2430;--key:#2d3948;--accent:#14b8c9;--muted:#9aa8b8}
+:root{
+ --bg:#0b1220;--panel:#141f30;--panel2:#1b2a3e;--key:#25364d;--key2:#30445d;
+ --accent:#16c3cf;--accent2:#087f8c;--text:#f4f8fc;--muted:#9aabc0;--danger:#a94454;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:linear-gradient(160deg,#111923,#090d13);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
-main{width:min(100%,430px);background:var(--panel);border:1px solid #334155;border-radius:28px;padding:22px;box-shadow:0 18px 50px #0008}
-h1{text-align:center;font-size:25px;margin:2px 0 5px}.sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px}
-.status{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px;color:#ffd166;font-size:14px}
-.dot{width:9px;height:9px;border-radius:50%;background:#e0a52b}.status.connected{color:#71e0a1}.status.connected .dot{background:#36cf7a}
-.actions{display:flex;gap:10px;margin-bottom:22px}
-button{border:0;color:#fff;font:600 17px inherit;cursor:pointer;touch-action:manipulation}
-.connect{flex:1;background:var(--accent);border-radius:14px;padding:14px}.disconnect{background:#3b4655;border-radius:14px;padding:14px 16px}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:300px;margin:0 auto 22px}
-.key{height:76px;border-radius:19px;background:var(--key);font-size:30px;box-shadow:inset 0 1px #ffffff16,0 5px 0 #111923;user-select:none}
-.key:active,.small:active,.send:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff16,0 2px 0 #111923;background:#43546a}
-.empty{visibility:hidden}.ok{background:#087f91;font-size:22px}
-.bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.small{height:58px;border-radius:15px;background:#354252;font-size:16px;box-shadow:0 4px 0 #111923}.power{background:#713b45}
-.typebox{border-top:1px solid #334155;margin-top:22px;padding-top:18px}
-.typebox label{display:block;color:#dbe5ef;font-size:14px;margin-bottom:9px}
-.type-row{display:flex;gap:8px}
-#textInput{flex:1;min-width:0;background:#0f1722;color:#fff;border:1px solid #475569;border-radius:12px;padding:13px;font:16px inherit;outline:none;direction:auto}
-#textInput:focus{border-color:var(--accent)}
-.send{background:var(--accent);border-radius:12px;padding:0 18px;font-size:15px;white-space:nowrap}
-.typehint{color:var(--muted);font-size:11px;line-height:1.7;margin-top:8px}
-.note{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin-top:18px}
-#log{font-size:12px;color:#aab7c7;text-align:center;min-height:18px;margin-top:10px;overflow-wrap:anywhere}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 50% -20%,#203b54 0%,#101a2a 48%,#080e18 100%);}
+button,input{font:inherit}
+button{border:0;color:var(--text);cursor:pointer;touch-action:manipulation;user-select:none}
+.app{height:100dvh;min-height:0;width:min(100%,560px);margin:auto;padding: max(10px,env(safe-area-inset-top)) 14px max(9px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.header-left{display:flex;align-items:center;gap:7px;direction:ltr;min-width:0}
+.control-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#20d4d5,#087c96);display:grid;place-items:center;box-shadow:0 5px 18px #05aeb333;font-size:19px;font-weight:900}
+.brand-title{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.brand h1{font-size:17px;line-height:1.15;margin:0;font-weight:800;letter-spacing:.1px}
+.brand small{display:block;color:var(--muted);font-size:17px;font-weight:800;line-height:1.15;letter-spacing:.1px;margin-top:0}
+.connection{display:flex;align-items:center;gap:7px;background:#1a293b;border:1px solid #2d4158;border-radius:30px;padding:7px 10px;font-size:11px;color:var(--muted);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#e4ad48;box-shadow:0 0 0 3px #e4ad4822}
+.connection.connected{color:#8af0bd}.connection.connected .dot{background:#3ed18b;box-shadow:0 0 0 3px #3ed18b22}
+.connection-actions{display:flex;gap:7px;flex:0 0 auto}
+.action{height:37px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.action-icon{width:17px;height:17px;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.connect{background:linear-gradient(135deg,#18c6d0,#078b9b);box-shadow:0 4px 12px #08aeb52a}
+.disconnect{background:#29384c;color:#d7e0eb}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.5vh,14px)}
+.remote-panel{background:linear-gradient(160deg,#18263a,#111c2c);border:1px solid #2a3d55;border-radius:25px;padding:clamp(10px,2vh,17px);box-shadow:0 15px 38px #0004;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,13px)}
+.panel-caption{width:100%;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;padding:0 3px}
+.panel-caption strong{color:#e4edf6;font-size:12px}
+.dpad{direction:ltr;display:grid;grid-template-columns:repeat(3,clamp(58px,17vw,78px));grid-template-rows:repeat(3,clamp(51px,11vh,66px));gap:7px;justify-content:center;align-content:center}
+.dkey{border-radius:17px;background:linear-gradient(145deg,#30435b,#203047);box-shadow:inset 0 1px #ffffff14,0 4px 0 #0a1320;color:#eaf4ff;font-size:26px;display:grid;place-items:center;transition:transform .08s,background .08s}
+.dkey:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff14,0 1px 0 #0a1320;background:#3a526d}
+.dpad .blank{visibility:hidden;pointer-events:none}
+.dpad .ok{background:linear-gradient(145deg,#17b9c4,#087e91);font-size:17px;font-weight:900;box-shadow:inset 0 1px #ffffff35,0 4px 0 #07515e}
+.dpad .ok:active{background:#0a7180}
+.system-keys{width:min(100%,320px);display:grid;grid-template-columns:repeat(3,1fr);gap:9px;direction:ltr}
+.system-key{height:clamp(43px,8vh,54px);border-radius:14px;background:#26374d;box-shadow:inset 0 1px #ffffff12,0 3px 0 #0a1320;font-size:12px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:6px;direction:rtl}
+.system-key:active{transform:translateY(2px);box-shadow:inset 0 1px #ffffff12,0 1px 0 #0a1320}
+.system-key .glyph{font-size:16px;color:#b8d3e6}
+.system-key.power{background:#482c3b;color:#ffdce2}
+.system-key.power .glyph{color:#ff9baa}
+.type-panel{background:#121e2e;border:1px solid #2a3d55;border-radius:19px;padding:11px 12px;flex:0 0 auto;box-shadow:0 8px 24px #0003}
+.type-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.type-head strong{font-size:12px}
+.type-head span{font-size:10px;color:var(--muted)}
+.input-wrap{display:flex;align-items:center;gap:8px;background:#0b1422;border:1px solid #344a64;border-radius:13px;padding:0 11px;min-height:45px}
+.input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px #16c3cf20}
+.input-icon{color:var(--accent);font-size:18px}
+#textInput{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:15px;padding:10px 0;direction:auto}
+#textInput::placeholder{color:#71849b;font-size:12px}
+.hint{font-size:10px;color:#8092a8;margin-top:7px;display:flex;justify-content:space-between;gap:8px}
+#log{font-size:10px;color:#8fa4ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%;text-align:left}
+.footer{flex:0 0 auto;text-align:center;color:#647990;font-size:9px;padding-bottom:1px}
+button:focus-visible{outline:2px solid #67e9ee;outline-offset:2px}
+@media (max-height:650px){
+ .app{gap:6px;padding-top:6px;padding-bottom:5px}
+ .logo{width:33px;height:33px;border-radius:11px}
+ .brand h1{font-size:15px}
+ .remote-panel{padding:8px;gap:7px;border-radius:20px}
+ .dpad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,45px);gap:5px}
+ .dkey{border-radius:13px}
+ .system-key{height:39px}
+ .type-panel{padding:8px 10px}
+ .input-wrap{min-height:39px}
+ .input-wrap input{padding:7px 0}
+ .footer{display:none}
+}
+@media (min-width:520px) and (min-height:700px){
+ .app{padding-top:18px;padding-bottom:14px;gap:13px}
+ .remote-panel{padding:18px}
+ .dpad{grid-template-columns:repeat(3,78px);grid-template-rows:repeat(3,65px);gap:8px}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>ريموت TVBOX</h1>
-<div class="sub">تحكم Bluetooth مباشر</div>
-<div id="status" class="status"><span class="dot"></span><span id="statusText">غير متصل</span></div>
-<div class="actions"><button id="connect" class="connect">اتصال بالبوكس</button><button id="disconnect" class="disconnect">فصل</button></div>
+<div class="app">
+ <header class="topbar">
+  <div class="brand">
+   <div class="logo">T</div>
+   <div class="brand-title" dir="ltr"><h1>TawkitNative</h1><small>Remote</small></div>
+  </div>
+  <div class="header-left">
+   <div class="connection" id="status"><i class="dot"></i><span id="statusText">غير متصل</span></div>
+  </div>
+ </header>
 
-<section class="pad" aria-label="أزرار الاتجاهات">
-<button class="key empty" tabindex="-1"></button><button class="key" data-cmd="UP">▲</button><button class="key empty" tabindex="-1"></button>
-<button class="key" data-cmd="LEFT">◀</button><button class="key ok" data-cmd="OK">OK</button><button class="key" data-cmd="RIGHT">▶</button>
-<button class="key empty" tabindex="-1"></button><button class="key" data-cmd="DOWN">▼</button><button class="key empty" tabindex="-1"></button>
-</section>
-<section class="bottom"><button class="small" data-cmd="BACK">رجوع</button><button class="small" data-cmd="HOME">الرئيسية</button><button class="small power" data-cmd="POWER">طاقة</button></section>
+ <main class="main">
+  <div class="control-actions">
+   <button id="connect" class="action connect"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 21M12 3l7 18M8 13h8M6.5 17h11M10 8h4M12 3v18"/><path d="M7.5 5.5a6.5 6.5 0 0 1 9 0M4.5 2.5a10.5 10.5 0 0 1 15 0"/></svg><span>اتصال</span></button>
+   <button id="disconnect" class="action disconnect"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>قطع الاتصال</span></button>
+  </div>
+  <section class="remote-panel">
+   <div class="panel-caption"><strong>لوحة التحكم</strong><span>اتجاهات · اختيار</span></div>
+   <div class="dpad" aria-label="أزرار الاتجاهات">
+    <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
+    <button class="dkey" data-cmd="UP" aria-label="أعلى">▲</button>
+    <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
+    <button class="dkey" data-cmd="LEFT" aria-label="يسار">◀</button>
+    <button class="dkey ok" data-cmd="OK">OK</button>
+    <button class="dkey" data-cmd="RIGHT" aria-label="يمين">▶</button>
+    <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
+    <button class="dkey" data-cmd="DOWN" aria-label="أسفل">▼</button>
+    <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
+   </div>
+   <div class="system-keys">
+    <button class="system-key" data-cmd="BACK"><span class="glyph">↶</span>رجوع</button>
+    <button class="system-key" data-cmd="HOME"><span class="glyph">⌂</span>الرئيسية</button>
+    <button class="system-key power" data-cmd="POWER"><span class="glyph">⏻</span>طاقة</button>
+   </div>
+  </section>
 
-<section class="typebox">
-<label for="textInput">الكتابة في الخانة النشطة على البوكس</label>
-<div class="type-row">
-<input id="textInput" type="text" placeholder="اكتب بالعربية أو الإنجليزية…" autocomplete="off">
-<button id="sendText" class="send">إرسال</button>
+  <section class="type-panel">
+   <div class="type-head"><strong>الكتابة المباشرة</strong><span>يظهر النص على التلفاز فورًا</span></div>
+   <div class="input-wrap"><span class="input-icon">⌨</span><input id="textInput" type="text" placeholder="اكتب هنا بالعربية أو الإنجليزية…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+   <div class="hint"><span>افتح خانة كتابة على التلفاز ثم اكتب من الهاتف</span><span id="log">جاهز</span></div>
+  </section>
+ </main>
+ <footer class="footer">اتصل بالبوكس أولًا · أبقِ الصفحة مفتوحة أثناء الاستخدام</footer>
 </div>
-<div class="typehint">افتح خانة الكتابة على التلفاز أولاً، ثم اكتب هنا واضغط إرسال. يدعم النص العربي والإنجليزي والمسافات.</div>
-</section>
-
-<div class="note">اضغط اتصال واختر TVBOX من القائمة.<br>يجب إبقاء الصفحة مفتوحة أثناء التحكم.</div>
-<div id="log"></div>
-</main>
 <script>
+
 const SERVICE_UUID='f33b2a10-98b5-4bc1-9f4d-7461776b6974';
 const CHARACTERISTIC_UUID='f33b2a11-98b5-4bc1-9f4d-7461776b6974';
 let device=null,characteristic=null;
@@ -94,21 +162,12 @@ async function sendPayload(payload,successMessage){
  }catch(e){log('فشل الإرسال: '+(e.message||e));return false}
 }
 async function sendCommand(cmd){await sendPayload(cmd,'أُرسل الأمر: '+cmd)}
-async function sendText(){
- const field=document.getElementById('textInput');
- const value=field.value;
- if(!value){log('اكتب النص أولاً.');return}
- if(value.length>500){log('النص أطول من الحد المسموح (500 حرف).');return}
- // If this exact text has already been delivered live, do not append it a second time.
- if(lastLiveSentValue===value){await sendPayload('ENDLIVE',null);field.value='';lastLiveSentValue=null;liveStarted=false;lastLiveValue=null;log('النص مكتوب بالفعل.');return}
- const ok=await sendPayload('TEXT:'+value,'تم إرسال النص إلى البوكس.');
- if(ok)field.value='';
-}
 document.getElementById('connect').addEventListener('click',connect);
 document.getElementById('disconnect').addEventListener('click',disconnect);
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>sendCommand(b.dataset.cmd)));
-document.getElementById('sendText').addEventListener('click',sendText);
-document.getElementById('textInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendText()}});
+document.getElementById('textInput').addEventListener('keydown',async e=>{
+ if(e.key==='Enter'){e.preventDefault();await sendPayload('ENTER','تم إرسال Enter إلى التلفاز.');}
+});
 
 // Live mode: send the current field value as a composing region after each edit.
 // The Android IME replaces the composing region instead of appending duplicate text.
@@ -117,8 +176,22 @@ let liveStarted=false;
 let lastLiveValue=null;
 let lastLiveSentValue=null;
 const liveField=document.getElementById('textInput');
+let lastDetectedLanguage=null;
+function detectTypedLanguage(value){
+ const chars=Array.from(value).reverse();
+ for(const ch of chars){
+  if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/u.test(ch))return 'AR';
+  if(/[A-Za-z]/.test(ch))return 'EN';
+ }
+ return null;
+}
 liveField.addEventListener('input',()=>{
  if(!characteristic){log('اتصل بالبوكس أولاً.');return}
+ const detectedLanguage=detectTypedLanguage(liveField.value);
+ if(detectedLanguage && detectedLanguage!==lastDetectedLanguage){
+  lastDetectedLanguage=detectedLanguage;
+  sendPayload('LANG:'+detectedLanguage,null);
+ }
  clearTimeout(liveTimer);
  const value=liveField.value;
  liveTimer=setTimeout(async()=>{
@@ -134,7 +207,7 @@ liveField.addEventListener('input',()=>{
     const ch=after[prefix];
     await sendPayload('KEY:'+(ch===' '?' ':ch),null);
   }else if(removed===1 && added===0){
-    await sendPayload('KEY:BACKSPACE',null);
+    await sendPayload('BACKSPACE',null);
   }
   const ok=await sendPayload('LIVE:'+value,null);
   if(ok){lastLiveValue=value;lastLiveSentValue=value;log('كتابة مباشرة…')}
@@ -149,6 +222,7 @@ liveField.addEventListener('blur',async()=>{
   log('انتهت الكتابة المباشرة.');
  }
 });
+
 
 </script>
 </body>
