@@ -124,6 +124,18 @@ liveField.addEventListener('input',()=>{
  liveTimer=setTimeout(async()=>{
   if(!liveStarted){liveStarted=true;lastLiveValue=''}
   if(value===lastLiveValue)return;
+  const before=Array.from(lastLiveValue ?? '');
+  const after=Array.from(value);
+  let prefix=0;
+  while(prefix<before.length && prefix<after.length && before[prefix]===after[prefix])prefix++;
+  const removed=before.length-prefix;
+  const added=after.length-prefix;
+  if(removed===0 && added===1){
+    const ch=after[prefix];
+    await sendPayload('KEY:'+(ch===' '?' ':ch),null);
+  }else if(removed===1 && added===0){
+    await sendPayload('KEY:BACKSPACE',null);
+  }
   const ok=await sendPayload('LIVE:'+value,null);
   if(ok){lastLiveValue=value;lastLiveSentValue=value;log('كتابة مباشرة…')}
  },90);
