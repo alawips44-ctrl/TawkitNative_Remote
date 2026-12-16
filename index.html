@@ -102,6 +102,10 @@ button:focus-visible{outline:2px solid #67e9ee;outline-offset:2px}
  .system-key{height:48px;font-size:12px}
 }
 
+
+.arrow-icon{width:clamp(38px,9vw,46px);height:clamp(38px,9vw,46px);display:block;fill:#eef6ff;flex:0 0 auto}
+.dkey{ -webkit-appearance:none;appearance:none }
+
 </style>
 </head>
 <body>
@@ -126,13 +130,13 @@ button:focus-visible{outline:2px solid #67e9ee;outline-offset:2px}
    <div class="panel-caption"><strong>لوحة التحكم</strong><span>اتجاهات · اختيار</span></div>
    <div class="dpad" aria-label="أزرار الاتجاهات">
     <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
-    <button class="dkey" data-cmd="UP" aria-label="أعلى">▲</button>
+    <button class="dkey" data-cmd="UP" aria-label="أعلى"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 21H2L12 3.5Z"/></svg></button>
     <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
-    <button class="dkey" data-cmd="LEFT" aria-label="يسار">◀</button>
+    <button class="dkey" data-cmd="LEFT" aria-label="يسار"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12 21 2v20L3.5 12Z"/></svg></button>
     <button class="dkey ok" data-cmd="OK">OK</button>
-    <button class="dkey" data-cmd="RIGHT" aria-label="يمين">▶</button>
+    <button class="dkey" data-cmd="RIGHT" aria-label="يمين"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12 3 2v20l17.5-10Z"/></svg></button>
     <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
-    <button class="dkey" data-cmd="DOWN" aria-label="أسفل">▼</button>
+    <button class="dkey" data-cmd="DOWN" aria-label="أسفل"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 2 3h20L12 20.5Z"/></svg></button>
     <button class="dkey blank" tabindex="-1" aria-hidden="true"></button>
    </div>
    <div class="system-keys">
