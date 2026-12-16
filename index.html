@@ -43,11 +43,11 @@ button{border:0;color:var(--text);cursor:pointer;touch-action:manipulation;user-
 .remote-panel{width:100%;flex:1;min-height:0;background:linear-gradient(160deg,#18263a,#111c2c);border:1px solid #2a3d55;border-radius:25px;padding:clamp(13px,2.3vh,20px);box-shadow:0 15px 38px #0004;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(10px,1.6vh,15px)}
 .panel-caption{width:100%;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;padding:0 3px;flex:0 0 auto}
 .panel-caption strong{color:#e4edf6;font-size:14px}
-.dpad{direction:ltr;display:grid;width:min(100%,460px);grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,clamp(64px,10.8vh,90px));gap:10px;justify-content:center;align-content:center;flex:0 1 auto}
-.dkey{min-width:0;border-radius:20px;background:linear-gradient(145deg,#30435b,#203047);box-shadow:inset 0 1px #ffffff14,0 4px 0 #0a1320;color:#eaf4ff;font-size:clamp(34px,9vw,42px);display:grid;place-items:center;transition:transform .08s,background .08s}
+.dpad{direction:ltr;display:grid;width:min(100%,460px);grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,clamp(76px,12vh,108px));gap:10px;justify-content:center;align-content:center;flex:0 1 auto}
+.dkey{min-width:0;border-radius:20px;background:linear-gradient(145deg,#30435b,#203047);box-shadow:inset 0 1px #ffffff14,0 4px 0 #0a1320;color:#eaf4ff;font-size:clamp(40px,10vw,48px);display:grid;place-items:center;transition:transform .08s,background .08s}
 .dkey:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff14,0 1px 0 #0a1320;background:#3a526d}
 .dpad .blank{visibility:hidden;pointer-events:none}
-.dpad .ok{background:linear-gradient(145deg,#17b9c4,#087e91);font-size:17px;font-weight:900;box-shadow:inset 0 1px #ffffff35,0 4px 0 #07515e}
+.dpad .ok{background:linear-gradient(145deg,#17b9c4,#087e91);font-size:clamp(23px,6vw,28px);font-weight:900;box-shadow:inset 0 1px #ffffff35,0 4px 0 #07515e}
 .dpad .ok:active{background:#0a7180}
 .system-keys{width:min(100%,460px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;direction:ltr;flex:0 0 auto;margin-top:7px}
 .system-key{height:clamp(54px,7.5vh,64px);border-radius:999px;background:linear-gradient(145deg,#30445c,#1e3046);border:1px solid #405873;box-shadow:inset 0 1px #ffffff18,0 3px 0 #0a1320;font-size:clamp(13px,3.5vw,15px);font-weight:750;display:flex;align-items:center;justify-content:center;gap:7px;direction:rtl}
@@ -62,7 +62,7 @@ button{border:0;color:var(--text);cursor:pointer;touch-action:manipulation;user-
 .input-wrap{display:flex;align-items:center;gap:8px;background:#0b1422;border:1px solid #344a64;border-radius:13px;padding:0 11px;min-height:45px}
 .input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px #16c3cf20}
 .input-icon{color:var(--accent);font-size:18px}
-#textInput{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:15px;padding:10px 0;direction:auto}
+#textInput{width:100%;min-width:0;min-height:44px;max-height:112px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:15px;padding:10px 0;direction:auto;line-height:1.5}
 #textInput::placeholder{color:#71849b;font-size:12px}
 .hint{font-size:10px;color:#8092a8;margin-top:7px;display:flex;justify-content:space-between;gap:8px}
 #log{font-size:10px;color:#8fa4ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%;text-align:left}
@@ -144,7 +144,7 @@ button:focus-visible{outline:2px solid #67e9ee;outline-offset:2px}
 
   <section class="type-panel">
    <div class="type-head"><strong>الكتابة المباشرة</strong><span>يظهر النص على التلفاز فورًا</span></div>
-   <div class="input-wrap"><span class="input-icon">⌨</span><input id="textInput" type="text" placeholder="اكتب هنا بالعربية أو الإنجليزية…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+   <div class="input-wrap"><span class="input-icon">⌨</span><textarea id="textInput" placeholder="اكتب هنا بالعربية أو الإنجليزية…" autocomplete="off" autocapitalize="off" spellcheck="false" rows="1"></textarea></div>
    <div class="hint"><span>افتح خانة كتابة على التلفاز ثم اكتب من الهاتف</span><span id="log">جاهز</span></div>
   </section>
 </main>
@@ -189,18 +189,14 @@ async function sendCommand(cmd){await sendPayload(cmd,'أُرسل الأمر: '+
 document.getElementById('connect').addEventListener('click',connect);
 document.getElementById('disconnect').addEventListener('click',disconnect);
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>sendCommand(b.dataset.cmd)));
-document.getElementById('textInput').addEventListener('keydown',async e=>{
- if(e.key==='Enter'){e.preventDefault();await sendPayload('ENTER','تم إرسال Enter إلى التلفاز.');}
-});
-
-// Live mode: send the current field value as a composing region after each edit.
-// The Android IME replaces the composing region instead of appending duplicate text.
+// Multiline live typing: Enter and Backspace are mirrored as real TV key actions.
+const liveField=document.getElementById('textInput');
 let liveTimer=null;
 let liveStarted=false;
-let lastLiveValue=null;
+let lastLiveValue='';
 let lastLiveSentValue=null;
-const liveField=document.getElementById('textInput');
 let lastDetectedLanguage=null;
+
 function detectTypedLanguage(value){
  const chars=Array.from(value).reverse();
  for(const ch of chars){
@@ -209,42 +205,62 @@ function detectTypedLanguage(value){
  }
  return null;
 }
+
 liveField.addEventListener('input',()=>{
  if(!characteristic){log('اتصل بالبوكس أولاً.');return}
- const detectedLanguage=detectTypedLanguage(liveField.value);
- // Re-check the current keyboard language on every input event.
- // Sending the language repeatedly keeps the TV keyboard layout synchronized.
- if(detectedLanguage){
-  lastDetectedLanguage=detectedLanguage;
-  sendPayload('LANG:'+detectedLanguage,null);
- }
  clearTimeout(liveTimer);
  const value=liveField.value;
  liveTimer=setTimeout(async()=>{
-  if(!liveStarted){liveStarted=true;lastLiveValue=''}
+  const detectedLanguage=detectTypedLanguage(value);
+  if(detectedLanguage && detectedLanguage!==lastDetectedLanguage){
+   lastDetectedLanguage=detectedLanguage;
+   await sendPayload('LANG:'+detectedLanguage,null);
+  }
+
+  if(!liveStarted){
+   liveStarted=true;
+   lastLiveValue='';
+  }
   if(value===lastLiveValue)return;
-  const before=Array.from(lastLiveValue ?? '');
+
+  const before=Array.from(lastLiveValue);
   const after=Array.from(value);
   let prefix=0;
   while(prefix<before.length && prefix<after.length && before[prefix]===after[prefix])prefix++;
-  const removed=before.length-prefix;
-  const added=after.length-prefix;
-  if(removed===0 && added===1){
-    const ch=after[prefix];
-    await sendPayload('KEY:'+(ch===' '?' ':ch),null);
-  }else if(removed===1 && added===0){
-    await sendPayload('BACKSPACE',null);
+  const removed=before.slice(prefix);
+  const added=after.slice(prefix);
+
+  // A single newline is committed with ENTER. Track it locally so Backspace
+  // can later remove that exact line break with a TV BACKSPACE command.
+  if(removed.length===0 && added.length===1 && added[0]==='\n'){
+   const ok=await sendPayload('ENTER',null);
+   if(ok){lastLiveValue=value;lastLiveSentValue=value;log('تم إرسال Enter إلى التلفاز.')}
+   return;
   }
+  if(added.length===0 && removed.length===1 && removed[0]==='\n'){
+   const ok=await sendPayload('BACKSPACE',null);
+   if(ok){lastLiveValue=value;lastLiveSentValue=value;log('تم حذف السطر الفارغ.')}
+   return;
+  }
+
+  if(removed.length===0 && added.length===1){
+   await sendPayload('KEY:'+added[0],null);
+  }else if(removed.length===1 && added.length===0){
+   await sendPayload('BACKSPACE',null);
+  }
+
   const ok=await sendPayload('LIVE:'+value,null);
   if(ok){lastLiveValue=value;lastLiveSentValue=value;log('كتابة مباشرة…')}
- },90);
+ },70);
 });
+
 liveField.addEventListener('blur',async()=>{
  clearTimeout(liveTimer);
  if(liveStarted && characteristic){
   await sendPayload('ENDLIVE',null);
   liveStarted=false;
-  lastLiveValue=null;
+  lastLiveValue='';
+  lastLiveSentValue=null;
   log('انتهت الكتابة المباشرة.');
  }
 });
