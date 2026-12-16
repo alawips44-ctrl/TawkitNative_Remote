@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#10151d"><title>ريموت TVBOX</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151d">
+<title>ريموت TVBOX</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1b2430;--key:#2d3948;--accent:#14b8c9;--muted:#9aa8b8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -16,24 +18,46 @@ button{border:0;color:#fff;font:600 17px inherit;cursor:pointer;touch-action:man
 .connect{flex:1;background:var(--accent);border-radius:14px;padding:14px}.disconnect{background:#3b4655;border-radius:14px;padding:14px 16px}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:300px;margin:0 auto 22px}
 .key{height:76px;border-radius:19px;background:var(--key);font-size:30px;box-shadow:inset 0 1px #ffffff16,0 5px 0 #111923;user-select:none}
-.key:active,.small:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff16,0 2px 0 #111923;background:#43546a}
+.key:active,.small:active,.send:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff16,0 2px 0 #111923;background:#43546a}
 .empty{visibility:hidden}.ok{background:#087f91;font-size:22px}
 .bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .small{height:58px;border-radius:15px;background:#354252;font-size:16px;box-shadow:0 4px 0 #111923}.power{background:#713b45}
+.typebox{border-top:1px solid #334155;margin-top:22px;padding-top:18px}
+.typebox label{display:block;color:#dbe5ef;font-size:14px;margin-bottom:9px}
+.type-row{display:flex;gap:8px}
+#textInput{flex:1;min-width:0;background:#0f1722;color:#fff;border:1px solid #475569;border-radius:12px;padding:13px;font:16px inherit;outline:none;direction:auto}
+#textInput:focus{border-color:var(--accent)}
+.send{background:var(--accent);border-radius:12px;padding:0 18px;font-size:15px;white-space:nowrap}
+.typehint{color:var(--muted);font-size:11px;line-height:1.7;margin-top:8px}
 .note{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin-top:18px}
 #log{font-size:12px;color:#aab7c7;text-align:center;min-height:18px;margin-top:10px;overflow-wrap:anywhere}
-</style></head>
-<body><main>
-<h1>ريموت TVBOX</h1><div class="sub">تحكم Bluetooth مباشر</div>
+</style>
+</head>
+<body>
+<main>
+<h1>ريموت TVBOX</h1>
+<div class="sub">تحكم Bluetooth مباشر</div>
 <div id="status" class="status"><span class="dot"></span><span id="statusText">غير متصل</span></div>
 <div class="actions"><button id="connect" class="connect">اتصال بالبوكس</button><button id="disconnect" class="disconnect">فصل</button></div>
+
 <section class="pad" aria-label="أزرار الاتجاهات">
 <button class="key empty" tabindex="-1"></button><button class="key" data-cmd="UP">▲</button><button class="key empty" tabindex="-1"></button>
 <button class="key" data-cmd="LEFT">◀</button><button class="key ok" data-cmd="OK">OK</button><button class="key" data-cmd="RIGHT">▶</button>
 <button class="key empty" tabindex="-1"></button><button class="key" data-cmd="DOWN">▼</button><button class="key empty" tabindex="-1"></button>
 </section>
 <section class="bottom"><button class="small" data-cmd="BACK">رجوع</button><button class="small" data-cmd="HOME">الرئيسية</button><button class="small power" data-cmd="POWER">طاقة</button></section>
-<div class="note">اضغط اتصال واختر TVBOX من القائمة.<br>يجب إبقاء الصفحة مفتوحة أثناء التحكم.</div><div id="log"></div>
+
+<section class="typebox">
+<label for="textInput">الكتابة في الخانة النشطة على البوكس</label>
+<div class="type-row">
+<input id="textInput" type="text" placeholder="اكتب بالعربية أو الإنجليزية…" autocomplete="off">
+<button id="sendText" class="send">إرسال</button>
+</div>
+<div class="typehint">افتح خانة الكتابة على التلفاز أولاً، ثم اكتب هنا واضغط إرسال. يدعم النص العربي والإنجليزي والمسافات.</div>
+</section>
+
+<div class="note">اضغط اتصال واختر TVBOX من القائمة.<br>يجب إبقاء الصفحة مفتوحة أثناء التحكم.</div>
+<div id="log"></div>
 </main>
 <script>
 const SERVICE_UUID='f33b2a10-98b5-4bc1-9f4d-7461776b6974';
@@ -44,7 +68,7 @@ function setStatus(ok,msg){statusBox.classList.toggle('connected',ok);statusText
 function log(msg){logBox.textContent=msg}
 async function connect(){
  try{
-  if(!navigator.bluetooth)throw new Error('Web Bluetooth غير متاح. افتح الصفحة في Bluefy.');
+  if(!navigator.bluetooth)throw new Error('Web Bluetooth غير متاح. افتح الصفحة في متصفح يدعم BLE مثل Bluefy.');
   log('جارٍ البحث عن TVBOX…');
   device=await navigator.bluetooth.requestDevice({filters:[{services:[SERVICE_UUID]}],optionalServices:[SERVICE_UUID]});
   device.addEventListener('gattserverdisconnected',()=>{characteristic=null;setStatus(false,'انقطع الاتصال');log('انقطع الاتصال. اضغط اتصال للمحاولة مجدداً.')});
@@ -54,12 +78,29 @@ async function connect(){
  }catch(e){setStatus(false,'غير متصل');log('تعذر الاتصال: '+(e.message||e))}
 }
 async function disconnect(){try{if(device&&device.gatt.connected)device.gatt.disconnect()}catch(e){}characteristic=null;setStatus(false,'غير متصل');log('تم فصل الاتصال.')}
-async function sendCommand(cmd){
- if(!characteristic){log('اتصل بالبوكس أولاً.');return}
- try{const data=new TextEncoder().encode(cmd);if(characteristic.writeValueWithResponse)await characteristic.writeValueWithResponse(data);else await characteristic.writeValue(data);log('أُرسل الأمر: '+cmd)}
- catch(e){log('فشل إرسال '+cmd+': '+(e.message||e))}
+async function sendPayload(payload,successMessage){
+ if(!characteristic){log('اتصل بالبوكس أولاً.');return false}
+ try{
+  const data=new TextEncoder().encode(payload);
+  if(characteristic.writeValueWithResponse)await characteristic.writeValueWithResponse(data);
+  else await characteristic.writeValue(data);
+  log(successMessage);return true;
+ }catch(e){log('فشل الإرسال: '+(e.message||e));return false}
+}
+async function sendCommand(cmd){await sendPayload(cmd,'أُرسل الأمر: '+cmd)}
+async function sendText(){
+ const field=document.getElementById('textInput');
+ const value=field.value;
+ if(!value){log('اكتب النص أولاً.');return}
+ if(value.length>500){log('النص أطول من الحد المسموح (500 حرف).');return}
+ const ok=await sendPayload('TEXT:'+value,'تم إرسال النص إلى البوكس.');
+ if(ok)field.value='';
 }
 document.getElementById('connect').addEventListener('click',connect);
 document.getElementById('disconnect').addEventListener('click',disconnect);
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>sendCommand(b.dataset.cmd)));
-</script></body></html>
+document.getElementById('sendText').addEventListener('click',sendText);
+document.getElementById('textInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendText()}});
+</script>
+</body>
+</html>
