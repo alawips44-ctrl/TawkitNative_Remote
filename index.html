@@ -192,23 +192,27 @@ async function authenticateRemote(){
   if(password.length<6){password='';continue;}
   const challengeValue=await characteristic.readValue();
   const challenge=new Uint8Array(challengeValue.buffer,challengeValue.byteOffset,challengeValue.byteLength);
-  // Android BLE commonly uses the default ATT MTU (23), so the server sends
-  // a 16-byte challenge to avoid a truncated 32-byte read response.
   if(challenge.length!==16)throw new Error('استجابة الاقتران غير مكتملة؛ حدّث تطبيق التلفاز والريموت.');
   const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const signature=new Uint8Array(await crypto.subtle.sign('HMAC',key,challenge));
   const proof=Array.from(signature,b=>b.toString(16).padStart(2,'0')).join('');
-  try{
-   const payload=new TextEncoder().encode('AUTH:'+proof);
-   if(characteristic.writeValueWithResponse)await characteristic.writeValueWithResponse(payload);
-   else await characteristic.writeValue(payload);
+  const payload=new TextEncoder().encode('AUTH:'+proof);
+  if(characteristic.writeValueWithResponse)await characteristic.writeValueWithResponse(payload);
+  else await characteristic.writeValue(payload);
+  // Do not trust ATT write success: Android returns an explicit authentication result.
+  const resultValue=await characteristic.readValue();
+  const result=new TextDecoder().decode(new Uint8Array(resultValue.buffer,resultValue.byteOffset,resultValue.byteLength));
+  if(result==='AUTH_OK'){
    localStorage.setItem(storageKey,password);
    return true;
-  }catch(e){
+  }
+  if(result==='AUTH_FAIL'){
    localStorage.removeItem(storageKey);
    password='';
    if(attempt===1)throw new Error('كلمة المرور غير صحيحة');
+   continue;
   }
+  throw new Error('لم يصل تأكيد الاقتران من التلفاز؛ حدّث التطبيق والريموت.');
  }
  throw new Error('تعذر إتمام الاقتران');
 }
