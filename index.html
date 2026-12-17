@@ -192,6 +192,9 @@ async function authenticateRemote(){
   if(password.length<6){password='';continue;}
   const challengeValue=await characteristic.readValue();
   const challenge=new Uint8Array(challengeValue.buffer,challengeValue.byteOffset,challengeValue.byteLength);
+  // Android BLE commonly uses the default ATT MTU (23), so the server sends
+  // a 16-byte challenge to avoid a truncated 32-byte read response.
+  if(challenge.length!==16)throw new Error('استجابة الاقتران غير مكتملة؛ حدّث تطبيق التلفاز والريموت.');
   const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const signature=new Uint8Array(await crypto.subtle.sign('HMAC',key,challenge));
   const proof=Array.from(signature,b=>b.toString(16).padStart(2,'0')).join('');
@@ -228,9 +231,27 @@ async function sendPayload(payload,successMessage){
 async function sendCommand(cmd){await sendPayload(cmd,'أُرسل الأمر: '+cmd)}
 document.getElementById('connect').addEventListener('click',connect);
 document.getElementById('disconnect').addEventListener('click',disconnect);
-document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>sendCommand(b.dataset.cmd)));
-// Multiline live typing: Enter and Backspace are mirrored as real TV key actions.
+// When the phone keyboard is open, the first BACK tap only dismisses it.
+// Remember the focus state on pointerdown because blur happens before click.
 const liveField=document.getElementById('textInput');
+let backTapDismissedKeyboard=false;
+const backButton=document.querySelector('[data-cmd=\"BACK\"]');
+if(backButton){
+ backButton.addEventListener('pointerdown',()=>{
+  backTapDismissedKeyboard=(document.activeElement===liveField);
+  if(backTapDismissedKeyboard)liveField.blur();
+ });
+ backButton.addEventListener('click',()=>{
+  if(backTapDismissedKeyboard || document.activeElement===liveField){
+   backTapDismissedKeyboard=false;
+   if(document.activeElement===liveField)liveField.blur();
+   return;
+  }
+  sendCommand('BACK');
+ });
+}
+document.querySelectorAll('[data-cmd]:not([data-cmd=\"BACK\"])').forEach(b=>b.addEventListener('click',()=>sendCommand(b.dataset.cmd)));
+// Multiline live typing: Enter and Backspace are mirrored as real TV key actions.
 let liveTimer=null;
 let liveStarted=false;
 let lastLiveValue='';
