@@ -176,8 +176,38 @@ async function connect(){
   device.addEventListener('gattserverdisconnected',()=>{characteristic=null;setStatus(false,'انقطع الاتصال');log('انقطع الاتصال. اضغط اتصال للمحاولة مجدداً.')});
   const server=await device.gatt.connect(),service=await server.getPrimaryService(SERVICE_UUID);
   characteristic=await service.getCharacteristic(CHARACTERISTIC_UUID);
-  setStatus(true,'متصل بالبوكس');log('تم الاتصال بنجاح.');
- }catch(e){setStatus(false,'غير متصل');log('تعذر الاتصال: '+(e.message||e))}
+  await authenticateRemote();
+  setStatus(true,'متصل بالبوكس');log('تم الاتصال الآمن بنجاح.');
+ }catch(e){try{if(device&&device.gatt.connected)device.gatt.disconnect()}catch(_){} characteristic=null;setStatus(false,'غير متصل');log('تعذر الاتصال: '+(e.message||e))}
+}
+async function authenticateRemote(){
+ const storageKey='tawkitnative_ble_pair_password_v1';
+ let password=localStorage.getItem(storageKey)||'';
+ for(let attempt=0;attempt<2;attempt++){
+  if(!password){
+   password=window.prompt('أدخل كلمة مرور ريموت TawkitNative');
+   if(password===null)throw new Error('تم إلغاء الاقتران');
+   password=password.trim();
+  }
+  if(password.length<6){password='';continue;}
+  const challengeValue=await characteristic.readValue();
+  const challenge=new Uint8Array(challengeValue.buffer,challengeValue.byteOffset,challengeValue.byteLength);
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const signature=new Uint8Array(await crypto.subtle.sign('HMAC',key,challenge));
+  const proof=Array.from(signature,b=>b.toString(16).padStart(2,'0')).join('');
+  try{
+   const payload=new TextEncoder().encode('AUTH:'+proof);
+   if(characteristic.writeValueWithResponse)await characteristic.writeValueWithResponse(payload);
+   else await characteristic.writeValue(payload);
+   localStorage.setItem(storageKey,password);
+   return true;
+  }catch(e){
+   localStorage.removeItem(storageKey);
+   password='';
+   if(attempt===1)throw new Error('كلمة المرور غير صحيحة');
+  }
+ }
+ throw new Error('تعذر إتمام الاقتران');
 }
 async function disconnect(){try{if(device&&device.gatt.connected)device.gatt.disconnect()}catch(e){}characteristic=null;setStatus(false,'غير متصل');log('تم فصل الاتصال.')}
 let writeQueue=Promise.resolve();
